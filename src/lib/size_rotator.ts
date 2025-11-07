@@ -19,6 +19,7 @@ export class SizeRotator extends LogRotator {
       this.app.config.logrotator.filesRotateBySize || [];
     const maxFileSize = this.app.config.logrotator.maxFileSize;
     const maxFiles = this.app.config.logrotator.maxFiles;
+    const ext = this.app.config.logrotator.gzip === true ? '.gz' : '';
     for (let logPath of filesRotateBySize) {
       // support relative path
       if (!path.isAbsolute(logPath)) {
@@ -35,7 +36,7 @@ export class SizeRotator extends LogRotator {
             `[@eggjs/logrotator] file ${logPath} reach the maximum file size, current size: ${size}, max size: ${maxFileSize}`
           );
           // delete max log file if exists, otherwise will throw when rename
-          const maxFileName = `${logPath}.${maxFiles}`;
+          const maxFileName = `${logPath}.${maxFiles}${ext}`;
           const stat = await exists(maxFileName);
           if (stat) {
             await fs.unlink(maxFileName);
@@ -63,7 +64,7 @@ export class SizeRotator extends LogRotator {
     // foo.log.2 -> foo.log.3
     // foo.log.1 -> foo.log.2
     for (let i = maxFiles - 1; i >= 1; i--) {
-      const srcPath = `${logPath}.${i}`;
+      const srcPath = `${logPath}.${i}${ext}`;
       const targetPath = `${logPath}.${i + 1}${ext}`;
       debug('set file %s => %s', srcPath, targetPath);
       files.set(srcPath, { srcPath, targetPath });
