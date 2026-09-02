@@ -11,6 +11,8 @@ import { glob } from 'glob';
 import { mm, type MockApplication } from '@eggjs/mock';
 import moment from 'moment';
 
+import { DayRotator } from '../src/lib/day_rotator.js';
+
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
@@ -208,6 +210,28 @@ describe('test/logrotator.test.ts', () => {
         console.log('test Map extend');
       };
       await app.runSchedule(schedule);
+    });
+  });
+
+  describe('rotate_by_day with a relative logger dir', () => {
+    let app: MockApplication;
+
+    before(() => {
+      app = mm.app({
+        baseDir: 'logrotator-relative-logger-dir',
+        cache: false,
+      });
+      return app.ready();
+    });
+    after(() => app.close());
+
+    it('should not prepend logger.dir to normalized transport paths', async () => {
+      const files = await new DayRotator({ app }).getRotateFiles();
+      const logDir = app.config.logger.dir;
+      const coreLogName = app.config.logger.coreLogName;
+
+      assert.ok(files.has(path.join(logDir, coreLogName)));
+      assert.ok(!files.has(path.join(logDir, logDir, coreLogName)));
     });
   });
 

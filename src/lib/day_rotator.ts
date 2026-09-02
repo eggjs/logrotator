@@ -6,7 +6,7 @@ import { debuglog } from 'node:util';
 import { exists } from 'utility';
 
 import { LogRotator, type RotateFile, type RotatorOptions } from './rotator.js';
-import { walkLoggerFile } from './utils.js';
+import { resolveLoggerFile, walkLoggerFile } from './utils.js';
 
 const debug = debuglog('@eggjs/logrotator/lib/day_rotator');
 
@@ -27,11 +27,8 @@ export class DayRotator extends LogRotator {
     const logDir = this.app.config.logger.dir;
     const loggers = this.app.loggers;
     const loggerFiles = walkLoggerFile(loggers);
-    for (let file of loggerFiles) {
-      // support relative path
-      if (!path.isAbsolute(file)) {
-        file = path.join(logDir, file);
-      }
+    for (const loggerFile of loggerFiles) {
+      const file = resolveLoggerFile(loggerFile, logDir);
       this._setFile(file, files);
     }
 
